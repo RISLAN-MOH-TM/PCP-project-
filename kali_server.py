@@ -215,10 +215,14 @@ class JobQueue:
         logger.info(f"Job {job.job_id[:8]} running: {job.command[:80]}")
 
         try:
+            # Ensure full PATH is available for tools like nikto
+            env = os.environ.copy()
+            env['PATH'] = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+            
             proc = subprocess.Popen(
                 job.command, shell=True,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                text=True, bufsize=1
+                text=True, bufsize=1, env=env
             )
 
             out_buf, err_buf, total = [], [], 0
@@ -413,7 +417,9 @@ def nikto():
     if not target:
         return jsonify({"error": "target required"}), 400
     extra = sanitize(p.get("additional_args", ""))
-    cmd = f"nikto -h {target}"
+    
+    # Use full path to nikto to avoid PATH issues
+    cmd = f"/usr/bin/nikto -h {target}"
     if extra: cmd += f" {extra}"
     return _submit("nikto", cmd, timeout=900)
 
@@ -691,19 +697,26 @@ def health_check():
         "amass", "hashcat", "nuclei", "subfinder", "searchsploit", "whatweb"
     ]
     status = {}
+    tool_paths = {}
+    
     for t in tools:
         try:
-            r = subprocess.run(f"which {t}", shell=True, capture_output=True, timeout=3)
+            r = subprocess.run(f"which {t}", shell=True, capture_output=True, timeout=3, text=True)
             status[t] = r.returncode == 0
+            if r.returncode == 0:
+                tool_paths[t] = r.stdout.strip()
         except Exception:
             status[t] = False
+    
     return jsonify({
         "status": "healthy",
         "tools_status": status,
+        "tool_paths": tool_paths,
         "all_essential_tools_available": all(status.values()),
         "async_mode": True,
         "max_concurrent_jobs": MAX_WORKERS,
         "active_jobs": sum(1 for j in _jq._jobs.values() if j.status == "running"),
+        "system_path": os.environ.get("PATH", ""),
     })
 
 
