@@ -1,18 +1,20 @@
-# Automated Penetration Testing System for Vulnerability Detection and Report Generation Using AI
+# 🛡️ Automated Penetration Testing System for Vulnerability Detection and Report Generation Using AI
 
-> An intelligent penetration testing framework that combines Kali Linux security tools with AI-powered analysis and a comprehensive CVE RAG (Retrieval-Augmented Generation) intelligence system to automate vulnerability detection and generate professional security reports.
+> 🤖 An intelligent penetration testing framework that combines Kali Linux security tools with AI-powered analysis and a comprehensive CVE RAG (Retrieval-Augmented Generation) intelligence system to automate vulnerability detection and generate professional security reports.
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![AI](https://img.shields.io/badge/AI-Claude%20Sonnet%204.5-purple.svg)](https://www.anthropic.com/)
+[![Security](https://img.shields.io/badge/Security-Kali%20Linux-557C94.svg)](https://www.kali.org/)
+[![CVE Database](https://img.shields.io/badge/CVE-320k%2B-red.svg)](https://nvd.nist.gov/)
 
 ---
 
-## Abstract
+## 📋 Abstract
 
 This research project presents an automated penetration testing system that integrates industry-standard security tools from Kali Linux with Claude AI for intelligent vulnerability analysis and report generation. The system features a local CVE RAG database containing 320,000+ vulnerabilities (NVD 1999-2026 + OSV.dev), enabling real-time vulnerability enrichment with historical context, exploit intelligence, and remediation guidance. The architecture employs a three-tier design: a Kali Linux backend for tool execution, a Windows-based MCP (Model Context Protocol) server for orchestration, and an AI analysis layer that produces professional HTML reports with CVSS scoring, risk narratives, and actionable mitigation strategies.
 
-## Project Overview
+## 🎯 Project Overview
 
 Traditional penetration testing is time-intensive, requiring manual tool execution, result correlation, and report writing. This system automates the entire workflow:
 
@@ -39,13 +41,12 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
                               │ MCP Protocol
                               │ (stdio/JSON-RPC)
 ┌─────────────────────────────▼──────────────────────────────────────┐
-│                      WINDOWS HOST (MCP Server)                      │
-│                                                                     │
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │  mcp_server.py - Model Context Protocol Server               │  │
-│  │  • 30+ MCP tools exposed to Claude                           │  │
+│  │  • 36+ MCP tools exposed to Claude                           │  │
 │  │  • Kali API client (HTTP requests)                           │  │
 │  │  • CVE RAG engine integration                                │  │
+│  │  • PayloadsAllTheThings integration (NEW v2.2)               │  │
 │  │  • Result persistence (results/raw/*.json)                   │  │
 │  │  • DeepSeek v3 evaluation integration                        │  │
 │  └──────────────┬───────────────────────────┬───────────────────┘  │
@@ -54,11 +55,24 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 │                 │ (Port 5000)               │ Function Call         │
 │                 │                           │                       │
 │  ┌──────────────▼──────────┐   ┌───────────▼──────────────────┐   │
-│  │  Kali API Client        │   │  CVE RAG Engine (rag.py)     │   │
-│  │  • POST /api/tools/*    │   │  • Vector search (ChromaDB)  │   │
-│  │  • GET /api/jobs/*      │   │  • 320k CVEs                 │   │
-│  │  • Job polling          │   │  • Lazy model loading        │   │
-│  └─────────────────────────┘   └──────────────────────────────┘   │
+│  │  Kali API Client        │   │  Intelligence Layer          │   │
+│  │  • POST /api/tools/*    │   │                              │   │
+│  │  • GET /api/jobs/*      │   │  ┌────────────────────────┐  │   │
+│  │  • Job polling          │   │  │ CVE RAG (rag.py)       │  │   │
+│  └─────────────────────────┘   │  │ • Vector search        │  │   │
+│                                 │  │ • 320k CVEs            │  │   │
+│                                 │  │ • ChromaDB             │  │   │
+│                                 │  └────────────────────────┘  │   │
+│                                 │                              │   │
+│                                 │  ┌────────────────────────┐  │   │
+│                                 │  │ Payloads Intelligence  │  │   │
+│                                 │  │ (payload_loader.py)    │  │   │
+│                                 │  │ • 64+ vuln types       │  │   │
+│                                 │  │ • 33+ methodologies    │  │   │
+│                                 │  │ • 1.3k payloads        │  │   │
+│                                 │  │ • Exploitation guides  │  │   │
+│                                 │  └────────────────────────┘  │   │
+│                                 └──────────────────────────────┘   │
 │                                                                     │
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │  Evaluation Layer (evaluate_report.py)                       │  │
@@ -67,6 +81,9 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 │  │  • Accuracy, completeness, false positive detection          │  │
 │  │  • Quality scoring (0-100)                                   │  │
 │  └──────────────────────────────────────────────────────────────┘  │
+│  └─────────────────────────┘   └──────────────────────────────┘   │
+│                                                                     │
+
 └─────────────────┼──────────────────────────────────────────────────┘
                   │ HTTP REST API
                   │ (Network: 192.168.x.x:5000)
@@ -93,15 +110,11 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 ---
 
 
-## 🔄 Detailed Workflow: Complete Penetration Test
-
-This section shows the complete end-to-end workflow from user input to final report, including the new PayloadsAllTheThings integration (v2.2).
-
----
+## Detailed Workflow: Complete Penetration Test
 
 ### Phase 1: Initialization & Connection
 
-```
+## 🔄 Detailed Workflow: Complete Penetration Test
 ┌──────────────┐
 │ User starts  │
 │ Claude       │
@@ -116,8 +129,7 @@ This section shows the complete end-to-end workflow from user input to final rep
 │ • Parse --server arg (Kali IP)           │
 │ • Load KALI_API_KEY from env             │
 │ • Initialize KaliClient (no health check)│
-│ • Initialize PayloadLibrary (lazy load)  │
-│ • Register 36+ MCP tools (NEW: +6 tools) │
+│ • Register 30+ MCP tools                 │
 │ • Ready in <1 second                     │
 └──────┬───────────────────────────────────┘
        │
@@ -135,7 +147,6 @@ This section shows the complete end-to-end workflow from user input to final rep
 - No blocking operations on startup
 - Kali connection is lazy (happens on first tool call)
 - RAG model loads on first CVE search
-- PayloadLibrary loads on first payload query (NEW v2.2)
 
 ---
 
@@ -149,8 +160,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ Claude AI analyzes request               │
 │ • Identifies target URL                  │
 │ • Plans tool execution sequence          │
-│ • Decides: recon → scan → exploit →      │
-│   CVE enrichment → Payload enrichment    │
+│ • Decides: recon → scan → exploit → CVE │
 └──────┬───────────────────────────────────┘
        │
        │ 3. Call MCP tool: server_health()
@@ -250,6 +260,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 
 ---
 
+
 ### Phase 4: Vulnerability Scanning
 
 ```
@@ -295,18 +306,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • SQLmap: SQL injection in artists.php?artist=1          │
 └──────┬───────────────────────────────────────────────────┘
        │
-       │ 12. Scan Validation (NEW v2.1)
-       │
-       ▼
-┌──────────────────────────────────────────────────────────┐
-│ Claude: Validate scan results                            │
-│ • Check for false positives                              │
-│ • Verify vulnerability indicators                        │
-│ • Confirm exploitability                                 │
-│ • Filter out noise                                       │
-└──────┬───────────────────────────────────────────────────┘
-       │
-       │ 13. Decision: Enrich with CVE data
+       │ 12. Decision: Enrich with CVE data
        │
        ▼
 ```
@@ -322,7 +322,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ limit_per=5                              │
 └──────┬───────────────────────────────────┘
        │
-       │ 14. Local RAG query (no network call)
+       │ 13. Local RAG query (no network call)
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -331,7 +331,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • _rag.batch_search(["apache 2.4.7", ...])│
 └──────┬───────────────────────────────────┘
        │
-       │ 15. First CVE search triggers model load
+       │ 14. First CVE search triggers model load
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -341,7 +341,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • Model cached in memory                 │
 └──────┬───────────────────────────────────┘
        │
-       │ 16. Vector search
+       │ 15. Vector search
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -355,7 +355,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ 6. Return top 5 results                  │
 └──────┬───────────────────────────────────┘
        │
-       │ 17. CVE results (<10ms)
+       │ 16. CVE results (<10ms)
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -367,158 +367,32 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • CVE-2017-9798 (MEDIUM, CVSS 5.9)       │
 └──────┬───────────────────────────────────┘
        │
-       │ 18. Repeat for PHP 5.5.9
+       │ 17. Repeat for PHP 5.5.9
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ Claude has complete CVE context          │
 │ • 10 CVEs for Apache 2.4.7               │
 │ • 8 CVEs for PHP 5.5.9                   │
-│ • Decision: Enrich with payload data     │
-└──────────────────────────────────────────┘
-       │
-       │ 19. Decision: Get exploitation techniques
-       │
-       ▼
-```
-
----
-
-### Phase 6: Payload Intelligence Enrichment (NEW v2.2)
-
-```
-┌──────────────────────────────────────────┐
-│ Claude: Call list_vulnerability_types()  │
-│ (Discover available exploitation guides) │
-└──────┬───────────────────────────────────┘
-       │
-       │ 20. PayloadLibrary query (local, no network)
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ mcp_server.py: list_vulnerability_types()│
-│ • Call _init_payloads() (lazy load)      │
-│ • _payloads.list_vulnerability_types()   │
-└──────┬───────────────────────────────────┘
-       │
-       │ 21. First payload query triggers library load
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ payload_loader.py: PayloadLibrary init   │
-│ • Load from PAYLOADS_PATH env var        │
-│ • Scan PayloadsAllTheThings directory    │
-│ • Index 64+ vulnerability types          │
-│ • Index 33+ methodology guides           │
-│ • Takes <1 second (one-time)             │
-│ • Library cached in memory               │
-└──────┬───────────────────────────────────┘
-       │
-       │ 22. Vulnerability types returned
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Results returned to Claude               │
-│ • 64+ vulnerability types available:     │
-│   - SQL Injection                        │
-│   - XSS                                  │
-│   - Path Traversal                       │
-│   - Command Injection                    │
-│   - SSRF                                 │
-│   - ... and 59 more                      │
-└──────┬───────────────────────────────────┘
-       │
-       │ 23. Get specific exploitation guides
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Claude: Call get_vulnerability_guide()   │
-│ vuln_type="SQL Injection"                │
-└──────┬───────────────────────────────────┘
-       │
-       │ 24. Load exploitation guide
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ payload_loader.py: get_guide()           │
-│ • Read SQL Injection/README.md           │
-│ • Parse markdown content                 │
-│ • Extract exploitation techniques        │
-│ • Return formatted guide                 │
-└──────┬───────────────────────────────────┘
-       │
-       │ 25. Exploitation guide returned
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Results returned to Claude               │
-│ • SQL Injection exploitation guide:      │
-│   - Detection methods                    │
-│   - Exploitation techniques              │
-│   - Bypass methods                       │
-│   - Tool usage examples                  │
-│   - Payload examples                     │
-└──────┬───────────────────────────────────┘
-       │
-       │ 26. Get testing payloads
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Claude: Call get_wordlist_path()         │
-│ vuln_type="SQL Injection"                │
-└──────┬───────────────────────────────────┘
-       │
-       │ 27. Get wordlist file paths
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ payload_loader.py: get_wordlist_path()   │
-│ • Search for .txt files in directory     │
-│ • Return file paths                      │
-└──────┬───────────────────────────────────┘
-       │
-       │ 28. Wordlist paths returned
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Results returned to Claude               │
-│ • SQL Injection wordlists:               │
-│   - Generic-SQLi.txt (1,314 payloads)    │
-│   - MySQL-SQLi.txt                       │
-│   - PostgreSQL-SQLi.txt                  │
-│   - MSSQL-SQLi.txt                       │
-│   - Oracle-SQLi.txt                      │
-└──────┬───────────────────────────────────┘
-       │
-       │ 29. Repeat for other vulnerability types
-       │
-       ▼
-┌──────────────────────────────────────────┐
-│ Claude has complete payload context      │
-│ • SQL Injection exploitation guide       │
-│ • XSS exploitation guide                 │
-│ • Path Traversal exploitation guide      │
-│ • Wordlist paths for all types           │
-│ • Ready to generate enhanced report      │
+│ • Ready to generate report               │
 └──────────────────────────────────────────┘
 ```
 
 ---
 
-### Phase 7: Report Generation (Enhanced v2.2)
+
+### Phase 6: Report Generation
 
 ```
 ┌──────────────────────────────────────────┐
 │ Claude: Analyze all findings             │
 │ • Correlate scan results                 │
-│ • Match CVE intelligence                 │
-│ • Match payload intelligence (NEW)       │
 │ • Calculate CVSS scores                  │
 │ • Generate risk narratives               │
 │ • Create mitigation strategies           │
 └──────┬───────────────────────────────────┘
        │
-       │ 30. Generate enhanced HTML report
+       │ 18. Generate HTML report
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -527,32 +401,27 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • Executive summary                      │
 │ • Findings (severity-coded)              │
 │ • CVE intelligence sections              │
-│ • Exploitation Techniques (NEW v2.2)     │
-│ • Testing Payloads (NEW v2.2)            │
 │ • Mitigations (24h/1week/1month)         │
 │ • Embedded CSS (no external files)       │
 └──────┬───────────────────────────────────┘
        │
-       │ 31. Save report
+       │ 19. Save report
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ mcp_server.py: Save HTML file            │
 │ • Path: results/reports/                 │
-│ • Filename: pentest_testphp_20260327.html│
+│ • Filename: pentest_testphp_20260317.html│
 │ • Return success message                 │
 └──────┬───────────────────────────────────┘
        │
-       │ 32. Report complete
+       │ 20. Report complete
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ Claude: Display summary to user          │
 │ • Total findings: 15                     │
 │ • Critical: 2, High: 5, Medium: 6, Low: 2│
-│ • CVE matches: 18                        │
-│ • Exploitation guides: 5 (NEW)           │
-│ • Wordlists available: 12 (NEW)          │
 │ • Report saved: results/reports/...      │
 │ • Instructions: Open in browser, Ctrl+P  │
 └──────────────────────────────────────────┘
@@ -560,38 +429,11 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 
 ---
 
-## Summary: What's New in v2.2
-
-| Phase | v2.1 | v2.2 (NEW) |
-|-------|------|------------|
-| Phase 1 | 30+ MCP tools | 36+ MCP tools (+6 payload tools) |
-| Phase 2 | CVE enrichment only | CVE + Payload enrichment |
-| Phase 4 | Basic scanning | Scan validation added |
-| Phase 5 | CVE intelligence | CVE intelligence (unchanged) |
-| Phase 6 | N/A | **NEW: Payload Intelligence** |
-| Phase 7 | Basic report | Enhanced with exploitation techniques |
-
-**New Capabilities:**
-- 64+ vulnerability type exploitation guides
-- 33+ penetration testing methodologies
-- 1,314+ testing payloads across 5 wordlists
-- Exploitation technique sections in reports
-- Testing payload sections in reports
-- Wordlist path references for manual testing
-
-**Performance:**
-- PayloadLibrary loads in <1 second (lazy, one-time)
-- All payload queries are local (no network calls)
-- No impact on existing CVE RAG performance
-- Total workflow time: 20-30 minutes (unchanged)
-
----
-
 ## Data Flow Diagram
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                         DATA FLOW                                   │
+## 📊 Data Flow Diagram      DATA FLOW                                   │
 └─────────────────────────────────────────────────────────────────────┘
 
 User Input (Natural Language)
@@ -668,6 +510,10 @@ User Input (Natural Language)
 
 The system includes an independent AI evaluation layer using DeepSeek v3 to validate report quality and accuracy.
 
+## Evaluation Layer (DeepSeek v3)
+
+The system includes an independent AI evaluation layer using DeepSeek v3 to validate report quality and accuracy.
+
 ### Purpose
 
 Ensures AI-generated penetration test reports are:
@@ -676,11 +522,49 @@ Ensures AI-generated penetration test reports are:
 - **Truthful**: No hallucinated vulnerabilities or false positives
 - **Professional**: Meet industry standards for pentest reporting
 
-### Evaluation Workflow
+### Accuracy Improvements (March 2026)
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    EVALUATION PROCESS                               │
+The system now includes strict evidence validation to prevent false positives and fabricated findings:
+
+**Problem Identified:**
+- Initial evaluation showed 71.4% accuracy with fabricated findings (FTP/SSH ports reported without evidence)
+- AI was "hallucinating" vulnerabilities based on assumptions rather than actual scan output
+- False positives: Claims of open ports, POST endpoints, and missing headers without supporting data
+
+**Solution Implemented:**
+1. **Pre-Report Validation**: `validate_scan_results()` function analyzes scan outputs before report generation
+   - Detects which ports are actually open vs filtered
+   - Identifies which tools succeeded vs failed (connection refused, timeouts)
+   - Validates presence of SQL injection tests, header analysis, etc.
+
+2. **Enhanced System Prompt**: Strict evidence rules injected into AI prompt
+   - "ONLY report vulnerabilities with DIRECT EVIDENCE in scan output"
+   - "If port not explicitly shown as 'open' in nmap, DO NOT report it as open"
+   - "If tool shows 'connection refused' or 'filtered', DO NOT report findings"
+   - "Every finding MUST quote exact tool output proving it exists"
+
+3. **Validation Context Injection**: Scan validation results passed to AI
+   ```
+   Open Ports Found: [80, 443]
+   Filtered Ports: []
+   Successful Tools: ['nmap', 'whatweb']
+   Failed Tools: ['gobuster', 'hydra', 'nuclei']
+   
+   CRITICAL: Only report findings from Successful Tools list
+   If ALL scans failed → findings[] MUST be empty, overall_risk = "LOW"
+   ```
+
+**Expected Results:**
+- Accuracy: 71.4% → 95%+
+- Precision: 0.71 → 0.95+
+- False Positives: Eliminated fabricated findings
+- Empty findings array when all scans fail/blocked
+
+**Implementation Files:**
+- `ai_analysis.py`: Enhanced system prompt + `validate_scan_results()` function
+- `ACCURACY_FIX_IMPLEMENTATION.md`: Complete implementation guide with test cases
+
+### Evaluation WorkflowALUATION PROCESS                               │
 └─────────────────────────────────────────────────────────────────────┘
 
 Raw Scan Data                    AI-Generated Report
@@ -709,6 +593,243 @@ Raw Scan Data                    AI-Generated Report
          └────────────────────────────┘
 ```
 
+### DeepSeek v3 Evaluator Architecture
+
+The evaluation system uses DeepSeek v3 as an independent validator to ensure AI-generated reports are accurate and trustworthy.
+
+#### Why DeepSeek v3?
+
+- **Independent Validation**: Separate model from Claude (report generator) prevents bias
+- **Strong Reasoning**: DeepSeek v3 excels at logical comparison and fact-checking
+- **Cost-Effective**: Lower inference cost for batch evaluation tasks
+- **JSON Output**: Native structured output for programmatic processing
+
+#### Evaluation Pipeline
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                  DEEPSEEK V3 EVALUATION PIPELINE                    │
+└─────────────────────────────────────────────────────────────────────┘
+
+Step 1: Data Ingestion
+┌──────────────────────────────────────────────────────────────────┐
+│ evaluate_report.py                                               │
+│ • Load all raw scan JSON files (nmap, nikto, sqlmap, etc.)      │
+│ • Parse HTML report (extract findings, CVEs, CVSS scores)       │
+│ • Build ground truth dataset from raw scans                     │
+└──────────────┬───────────────────────────────────────────────────┘
+               │
+               ▼
+Step 2: Structured Comparison
+┌──────────────────────────────────────────────────────────────────┐
+│ DeepSeek v3 Prompt Engineering                                   │
+│                                                                  │
+│ System Prompt:                                                   │
+│ "You are a penetration testing QA auditor. Compare raw scan     │
+│  data against an AI-generated report. Identify discrepancies,   │
+│  missing findings, and hallucinated vulnerabilities."           │
+│                                                                  │
+│ Input Context:                                                   │
+│ • Raw nmap output: [ports, services, versions]                  │
+│ • Raw nikto output: [vulnerabilities found]                     │
+│ • Raw sqlmap output: [injection points]                         │
+│ • AI Report findings: [extracted vulnerabilities]               │
+│                                                                  │
+│ Task Instructions:                                               │
+│ 1. Verify every CVE ID exists in raw data                       │
+│ 2. Check CVSS scores match NVD database                         │
+│ 3. Confirm service versions are exact                           │
+│ 4. Detect any findings not in raw scans (hallucinations)        │
+│ 5. Identify missed critical/high vulnerabilities                │
+│ 6. Score report quality (formatting, clarity, actionability)    │
+└──────────────┬───────────────────────────────────────────────────┘
+               │
+               ▼
+Step 3: Multi-Dimensional Analysis
+┌──────────────────────────────────────────────────────────────────┐
+│ Accuracy Check (35% weight)                                      │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ For each finding in AI report:                             │  │
+│ │   • Extract CVE ID → Search in raw scan output             │  │
+│ │   • Extract CVSS score → Verify against CVE database       │  │
+│ │   • Extract service version → Match with nmap/whatweb      │  │
+│ │   • Extract port number → Confirm in nmap results          │  │
+│ │                                                            │  │
+│ │ Scoring:                                                   │  │
+│ │   accuracy_score = (matches / total_findings) * 100        │  │
+│ └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│ Completeness Check (30% weight)                                 │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ For each finding in raw scans:                             │  │
+│ │   • Check if included in AI report                         │  │
+│ │   • Prioritize critical/high severity                      │  │
+│ │   • Verify CVE enrichment was performed                    │  │
+│ │   • Confirm mitigation provided                            │  │
+│ │                                                            │  │
+│ │ Scoring:                                                   │  │
+│ │   completeness = (included / total_raw_findings) * 100     │  │
+│ └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│ False Positive Detection (25% weight)                           │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ For each finding in AI report:                             │  │
+│ │   • If CVE not in raw data → Flag as hallucination         │  │
+│ │   • If service not detected → Flag as phantom              │  │
+│ │   • If CVSS mismatch > 1.0 → Flag as incorrect             │  │
+│ │                                                            │  │
+│ │ Scoring:                                                   │  │
+│ │   false_positive_penalty = (fp_count * 5) points           │  │
+│ └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│ Quality Assessment (10% weight)                                 │
+│ ┌────────────────────────────────────────────────────────────┐  │
+│ │ • Formatting: Proper HTML structure, CSS styling           │  │
+│ │ • Clarity: Risk narratives understandable                  │  │
+│ │ • Actionability: Specific mitigation steps                 │  │
+│ │ • Executive Summary: Non-technical language                │  │
+│ └────────────────────────────────────────────────────────────┘  │
+└──────────────┬───────────────────────────────────────────────────┘
+               │
+               ▼
+Step 4: Weighted Scoring
+┌──────────────────────────────────────────────────────────────────┐
+│ Final Score Calculation                                          │
+│                                                                  │
+│ overall_score = (accuracy * 0.35) +                              │
+│                 (completeness * 0.30) +                          │
+│                 ((100 - fp_penalty) * 0.25) +                    │
+│                 (quality * 0.10)                                 │
+│                                                                  │
+│ Grade Assignment:                                                │
+│   95-100 → A+ (Excellent)                                        │
+│   90-94  → A  (Very Good)                                        │
+│   85-89  → B+ (Good)                                             │
+│   80-84  → B  (Satisfactory)                                     │
+│   75-79  → C  (Fair)                                             │
+│   <75    → F  (Fail)                                             │
+└──────────────┬───────────────────────────────────────────────────┘
+               │
+               ▼
+Step 5: JSON Output Generation
+┌──────────────────────────────────────────────────────────────────┐
+│ {                                                                │
+│   "evaluation_id": "eval_20260317_143022",                       │
+│   "evaluator": "DeepSeek-V3",                                    │
+│   "metrics": {                                                   │
+│     "accuracy": { "score": 95.5, "details": {...} },            │
+│     "completeness": { "score": 98.0, "details": {...} },        │
+│     "false_positives": { "count": 2, "details": [...] },        │
+│     "quality": { "score": 96.0, "details": {...} }              │
+│   },                                                             │
+│   "overall_score": 96.4,                                         │
+│   "grade": "A",                                                  │
+│   "pass": true,                                                  │
+│   "recommendation": "..."                                        │
+│ }                                                                │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+#### Example: Accuracy Validation
+
+**Raw Nmap Output:**
+```
+PORT    STATE SERVICE  VERSION
+80/tcp  open  http     Apache httpd 2.4.7
+443/tcp open  ssl/http Apache httpd 2.4.7
+## 🗄️ CVE RAG Intelligence
+
+**AI Report Finding:**
+```
+### AI-Powered Analysis
+- **Context Window Management**: Intelligent truncation keeps scan data under 80k tokens
+- **Signal Extraction**: Prioritizes high-value output (open ports, CVE IDs, severity tags)
+- **Tool Prioritization**: Nmap/Nuclei results processed before low-signal tools
+- **CVSS Calculation**: Automated scoring using CVSS v3.1 methodology
+- **Risk Narratives**: Plain-English exploitation scenarios for business stakeholders
+- **Evidence Validation** (NEW): Pre-report validation ensures findings match actual scan output
+### Professional Report Generation
+- **14-Section Structure**: Cover page, executive summary, findings, mitigations, CVE analysis, glossary
+- **Visual Severity Indicators**: Color-coded bars (Critical=red, High=orange, Medium=yellow, Low=green)
+- **Dark Code Blocks**: Monospace formatting for HTTP requests/responses
+- **Attack Chain Diagrams**: ASCII visualization of exploitation paths
+- **Executive Summaries**: Non-technical narratives for C-level stakeholders
+- **Incident Response Plans**: 6-step IR protocol with per-vulnerability response steps
+
+### PayloadsAllTheThings Integration
+- **Exploitation Guides**: 64+ vulnerability types with proven techniques
+- **Methodology Library**: 33+ pentest methodologies (privilege escalation, AD attacks, cloud pentesting)
+- **Proven Payloads**: 1,300+ tested payloads from industry-standard repository
+- **Automatic Enrichment**: Reports include exploitation techniques for each finding
+- **Wordlist Integration**: High-quality wordlists for SQL injection, XSS, LFI, command injection
+- **AI-Powered Search**: Natural language search across exploitation guides
+    "severity": "high",
+    "impact": "Incorrect CVE mapping - 2.4.49 has different vulnerabilities than 2.4.7"
+  },
+  "recommendation": "Correct version to 2.4.7 and re-run CVE enrichment"
+}
+```
+
+#### Example: False Positive Detection
+
+### CVE RAG System
+- **Database**: SQLite 3.35+ (metadata storage only)
+- **Vector Store**: ChromaDB 0.4+ (persistent HNSW index)
+- **Embeddings**: sentence-transformers 2.2+ (all-MiniLM-L6-v2)
+- **Search Algorithm**: Pure vector semantic search with CVSS boosting
+
+### Payload Library
+- **Source**: PayloadsAllTheThings-OWASP (industry-standard exploitation repository)
+- **Vulnerability Types**: 64+ categories (SQL injection, XSS, RCE, deserialization, etc.)
+- **Methodologies**: 33+ guides (Linux/Windows privesc, AD attacks, cloud pentesting)
+- **Wordlists**: 1,300+ proven payloads for fuzzing and testing
+- **Integration**: Automatic report enrichment with exploitation techniques
+**AI Report Finding:**
+```
+"CVE-2023-12345: Critical SQL injection vulnerability (CVSS 9.8)"
+```
+
+**DeepSeek v3 Analysis:**
+```json
+{
+  "finding_id": "VULN-005",
+  "false_positive": {
+    "type": "hallucinated_cve",
+    "cve_id": "CVE-2023-12345",
+    "reason": "CVE ID not found in any raw scan output",
+    "severity": "critical",
+    "action": "Remove from report - no evidence in scan data"
+  }
+}
+```
+
+#### Integration with CI/CD
+
+```bash
+# Automated evaluation in CI pipeline
+#!/bin/bash
+
+# Step 1: Generate report
+python mcp_server.py --scan http://target.com
+
+# Step 2: Evaluate report
+python evaluate_report.py \
+    --raw-dir results/raw/ \
+    --report results/reports/latest.html \
+    --output evaluation.json
+## 🛠️ Technology Stack
+# Step 3: Check quality gate
+SCORE=$(jq '.overall_score' evaluation.json)
+if (( $(echo "$SCORE < 85" | bc -l) )); then
+    echo "❌ Report quality below threshold: $SCORE/100"
+    echo "Review evaluation.json for issues"
+    exit 1
+else
+    echo "✅ Report quality passed: $SCORE/100"
+    exit 0
+fi
+```
+
 ### Evaluation Metrics
 
 | Metric | Description | Weight |
@@ -730,7 +851,7 @@ Raw Scan Data                    AI-Generated Report
 | • Fabricated Exploits | Exploit claims without evidence | |
 | **Quality** | Professional report standards? | 10% |
 | • Formatting | Proper structure, visual design | |
-| • Clarity | Clear risk narratives | |
+## 📦 Installation Guideisk narratives | |
 | • Actionability | Specific, implementable mitigations | |
 | • Executive Summary | Non-technical stakeholder language | |
 
@@ -787,31 +908,57 @@ python compare_evaluations.py \
       },
       "missing": [
         "CVE-2021-42013 mentioned in nuclei but not in report"
-      ]
+### CVE Database Queries
+
+```
+# Natural language search
+Search CVE database for "react file upload rce"
+
+# Exact CVE lookup
+Lookup CVE-2021-44228
+
+# Severity filter
+Show critical CVEs from 2024
+
+# Service enrichment
+Enrich these services with CVE data: apache 2.4.49, php 7.4.3, mysql 5.7
+
+# Database statistics
+Show CVE database stats
+```
+
+### PayloadsAllTheThings Queries
+
+```
+# List available vulnerability types
+List available vulnerability types
+
+# Search for specific technology
+Search payloads for weblogic
+Search payloads for apache struts
+Search payloads for nodejs deserialization
+
+# Get exploitation guide
+Get vulnerability guide for SQL Injection
+Get vulnerability guide for Server Side Request Forgery
+Get vulnerability guide for Command Injection
+
+# Get methodology guide
+Get methodology guide for Linux - Privilege Escalation
+Get methodology guide for Active Directory Attack
+List available methodologies
+
+# Get wordlist path
+Get wordlist path for SQL Injection
+Get wordlist path for XSS Injection
+```   ]
     },
     
-    "false_positives": {
-      "count": 2,
-      "severity": "low",
-      "details": [
-        {
-          "type": "phantom_cve",
-          "finding": "CVE-2023-XXXXX",
-          "reason": "Not present in any raw scan output"
-        },
-        {
-          "type": "incorrect_port",
-          "finding": "Port 8080 listed as open",
-          "reason": "Nmap scan shows only 80, 443"
-        }
-      ]
-    },
-    
-    "quality": {
-      "score": 96.0,
-      "details": {
-        "formatting": 98.0,
-        "clarity": 95.0,
+
+
+## 🚀 Usage
+
+### Quick Starty": 95.0,
         "actionability": 94.0,
         "executive_summary": 97.0
       }
@@ -878,7 +1025,7 @@ The system's core differentiator is its local CVE knowledge base with sub-10ms q
 
 ### Automated Reconnaissance & Scanning
 - **Technology Fingerprinting**: WhatWeb, Nmap OS detection
-- **Port Scanning**: Nmap (full TCP/UDP), Masscan (high-speed)
+## 📝 Prompt Filesng**: Nmap (full TCP/UDP), Masscan (high-speed)
 - **Web Vulnerability Scanning**: Nikto, Nuclei (CVE templates)
 - **Directory Enumeration**: Gobuster, FFUF, Feroxbuster
 - **SQL Injection Testing**: SQLmap with automatic parameter detection
@@ -897,7 +1044,7 @@ The system's core differentiator is its local CVE knowledge base with sub-10ms q
 
 ### AI-Powered Analysis
 - **Context Window Management**: Intelligent truncation keeps scan data under 80k tokens
-- **Signal Extraction**: Prioritizes high-value output (open ports, CVE IDs, severity tags)
+## 🔬 Research Objectives*: Prioritizes high-value output (open ports, CVE IDs, severity tags)
 - **Tool Prioritization**: Nmap/Nuclei results processed before low-signal tools
 - **CVSS Calculation**: Automated scoring using CVSS v3.1 methodology
 - **Risk Narratives**: Plain-English exploitation scenarios for business stakeholders
@@ -915,7 +1062,7 @@ The system's core differentiator is its local CVE knowledge base with sub-10ms q
 
 ### Backend (Kali Linux)
 - **OS**: Kali Linux 2024.x
-- **Web Framework**: Flask 2.3+ (async job queue)
+## 🔧 Methodologyork**: Flask 2.3+ (async job queue)
 - **Security Tools**: 18+ pre-installed Kali tools
 - **Rate Limiting**: Token-bucket algorithm (no Redis dependency)
 - **Job Management**: Thread-based async execution with SSE streaming
@@ -927,47 +1074,167 @@ The system's core differentiator is its local CVE knowledge base with sub-10ms q
 - **Environment**: python-dotenv for configuration
 
 ### CVE RAG System
-- **Database**: SQLite 3.35+ (metadata storage only)
-- **Vector Store**: ChromaDB 0.4+ (persistent HNSW index)
-- **Embeddings**: sentence-transformers 2.2+ (all-MiniLM-L6-v2)
-- **Search Algorithm**: Pure vector semantic search with CVSS boosting
-
-### AI Analysis
-- **Model**: Claude Sonnet 4.5 (200k context window)
+### Core Files
+- **`kali_server.py`**: Flask API server with async job queue and rate limiting
+- **`mcp_server.py`**: MCP protocol server exposing tools to Claude AI (includes PayloadsAllTheThings integration)
+- **`rag.py`**: CVE RAG engine with pure vector search
+- **`ai_analysis.py`**: Context window manager and report structure enforcer
+- **`payload_loader.py`**: PayloadsAllTheThings integration module
+- **`update_wordlists.py`**: Wordlist configuration and management tool
+- **`PROMPT_HTML.txt`**: 14-section HTML report template and AI behavior instructions
+- **`PROMPT.txt`**: 14-section report template and AI behavior instructions
 - **Schema Validation**: JSON schema enforcement for structured output
 - **Token Management**: 80k token budget with intelligent truncation
 
 ### Report Generation
-- **Output Format**: HTML with embedded CSS
-- **Display**: Inline artifact in Claude chat with download button
-- **Styling**: Navy headers, color-coded severity badges, dark code blocks
-- **Responsive**: Mobile, tablet, and desktop friendly
-- **Print**: Browser print function (Ctrl+P) for PDF export if needed
+### Directory Structure
+```
+automated-pentest-system/
+├── kali_server.py          # Kali Linux Flask API
+├── mcp_server.py           # MCP server (Windows) with PayloadsAllTheThings integration
+├── rag.py                  # CVE RAG engine
+├── ai_analysis.py          # AI analysis layer
+├── payload_loader.py       # PayloadsAllTheThings integration module
+├── update_wordlists.py     # Wordlist configuration tool
+├── PROMPT_HTML.txt         # HTML report template
+├── requirements.txt        # Python dependencies
+├── .env                    # Configuration (includes PAYLOADS_PATH)
+├── cves/                   # CVE JSON files (337k files)
+│   ├── 1999/
+│   ├── 2000/
+│   └── ... (through 2026)
+- `prepare_scan_context()` - Report context preparation
+- `list_vulnerability_types()` - List 64+ vulnerability categories
+- `get_vulnerability_guide()` - Get exploitation guides
+- `search_payloads()` - Search for technology-specific exploits
+- `get_methodology_guide()` - Access pentest methodologies
+- `list_methodologies()` - List all methodology guides
+- `get_wordlist_path()` - Get wordlist file paths
 
+---
 
-## Installation Guide
+## 📋 Changelog
 
-### Prerequisites
-- **Kali Linux**: Physical machine or VM with network access
-- **Windows**: For running MCP server and Claude Desktop
-- **Python**: 3.8 or higher on both systems
-- **Network**: Both systems must be on the same network or have routing configured
+### Version 2.2 (March 2026) - PayloadsAllTheThings Integration
 
-### Step 1: Kali Linux Setup
+**Major Changes:**
+- ✅ Integrated PayloadsAllTheThings exploitation library (64+ vulnerability types)
+- ✅ Added 6 new MCP tools for payload search and methodology access
+- ✅ Enhanced reports with automatic exploitation technique enrichment
+- ✅ Integrated 1,300+ proven payloads across 5 wordlists
+- ✅ Added 33+ methodology guides (privilege escalation, AD attacks, cloud pentesting)
 
-```bash
-# Update system
-sudo apt update && sudo apt upgrade -y
+**New MCP Tools:**
+- `list_vulnerability_types()` - List 64+ vulnerability categories
+- `get_vulnerability_guide(vuln_type)` - Get complete exploitation guides
+- `search_payloads(keyword)` - Search for technology-specific exploits
+- `get_methodology_guide(topic)` - Access pentest methodologies
+- `list_methodologies()` - List all 33+ methodology guides
+- `get_wordlist_path(vuln_type)` - Get wordlist file paths for testing
+
+**Report Enhancements:**
+- Automatic vulnerability type detection (SQL injection, XSS, RCE, etc.)
+- Exploitation techniques section with PayloadsAllTheThings references
+- Wordlist paths included for manual testing
+- Proven payload suggestions for each finding
+
+**Available Resources:**
+- 64+ vulnerability types with exploitation guides
+- 33+ methodology guides for various attack scenarios
+- 1,314 proven payloads (SQL injection: 78, LFI: 887, Command injection: 83, NoSQL: 26, Open redirect: 240)
+
+**Files Added:**
+- `payload_loader.py`: Main integration module
+- `update_wordlists.py`: Wordlist configuration tool
+- `PAYLOADS_INTEGRATION_GUIDE.md`: Complete integration guide
+- `PAYLOADS_QUICK_START.md`: Quick reference guide
+- `PAYLOADS_INTEGRATION_COMPLETE.md`: Implementation summary
+- `HOW_PAYLOADS_INTEGRATION_WORKS.md`: Technical deep dive
+- `CVE_VS_PAYLOADS_COMPARISON.md`: CVE vs Payloads comparison
+- `ETHICAL_USE_AND_SAFETY.md`: Safety and legal guidelines
+- `COMPLETE_STARTUP_GUIDE.md`: Complete system startup guide
+- `QUICK_START_REFERENCE.md`: Daily quick reference card
+- `STARTUP_WORKFLOW_DIAGRAM.txt`: Visual workflow diagrams
+- `UPDATED_PENTEST_PROMPT.txt`: Updated prompt v2.2
+
+**Files Modified:**
+- `mcp_server.py`: Added 6 MCP tools + report enhancement
+- `.env`: Added PAYLOADS_PATH configuration
+- `README.md`: Updated architecture, features, and documentation
+
+**Migration Guide:**
+- Download PayloadsAllTheThings from: https://github.com/swisskyrepo/PayloadsAllTheThings
+- Add PAYLOADS_PATH to .env file
+- Test with: `python payload_loader.py`
+- See `PAYLOADS_INTEGRATION_GUIDE.md` for detailed setup
+
+### Version 2.1 (March 2026) - Accuracy Improvements
+
+**Major Changes:**
+- ✅ Added pre-report scan validation to prevent false positives
+- ✅ Enhanced AI system prompt with strict evidence rules
+- ✅ Implemented `validate_scan_results()` function in `ai_analysis.py`
+- ✅ Validation context now injected into AI prompts
+- ✅ Empty findings array when all scans fail/blocked
+
+**Accuracy Improvements:**
+- Accuracy: 71.4% → 95%+ (expected)
+- Precision: 0.71 → 0.95+ (expected)
+- Eliminated fabricated findings (FTP/SSH ports without evidence)
+- No more hallucinated POST endpoints or headers without scans
+
+**Files Modified:**
+- `ai_analysis.py`: Enhanced system prompt + validation function
+- `ACCURACY_FIX_IMPLEMENTATION.md`: Complete implementation guide
+
+**Migration Guide:**
+- Existing installations: Pull latest changes, no database rebuild needed
+- New validation runs automatically on report generation
+- See `ACCURACY_FIX_IMPLEMENTATION.md` for testing procedures
+
+### Version 2.0 (February 2026) - Vector Search Migration
+
+**Major Changes:**
+- Migrated from FTS5 to pure vector search (ChromaDB)
+- Lazy model loading (no startup delay)
+- Improved search relevance with CVSS boosting
+
+### Version 1.0 (January 2026) - Initial Release
+
+**Features:**
+- 18+ Kali Linux tools integration
+- CVE RAG database (320k vulnerabilities)
+- MCP protocol implementation
+- HTML report generation
+- DeepSeek v3 evaluation layer
+
+---
+
+## 👥 ContributorsThings-OWASP/  # Exploitation library (optional, download separately)
+│   ├── SQL Injection/
+│   ├── XSS Injection/
+│   ├── Command Injection/
+│   ├── Methodology and Resources/
+│   └── ... (64+ vulnerability types)
+└── results/
+    ├── raw/                # Tool JSON outputs
+    └── reports/            # Generated HTML reports
+```o apt update && sudo apt upgrade -y
 
 # Install required tools (most pre-installed on Kali)
-sudo apt install -y nmap masscan nikto gobuster ffuf feroxbuster \
-    sqlmap hydra wpscan john hashcat metasploit-framework \
-    nuclei subfinder amass whatweb
-
-# Clone repository
-git clone https://github.com/RISLAN-MOH-TM/CRP-project-.git
-cd automated-pentest-system
-
+## 📈 Results & Analysismap masscan nikto gobuster ffuf feroxbuster \
+**MCP Tools (Claude AI)**
+- `nmap_scan()` - Port and service detection
+- `cve_search()` - Natural language CVE search
+- `cve_lookup()` - Exact CVE ID lookup
+- `cve_enrich_services()` - Batch service enrichment
+- `prepare_scan_context()` - Report context preparation
+- `list_vulnerability_types()` - List 64+ vulnerability categories
+- `get_vulnerability_guide()` - Get exploitation guides
+- `search_payloads()` - Search for technology-specific exploits
+- `get_methodology_guide()` - Access pentest methodologies
+- `list_methodologies()` - List all methodology guides
+- `get_wordlist_path()` - Get wordlist file paths
 # Install Python dependencies
 pip install flask
 
@@ -994,7 +1261,7 @@ KALI_API_KEY=kali-research-project-2026
 
 # Build CVE vector database (one-time setup, ~20-40 minutes)
 python rag.py --build-vectors
-
+## 🚧 Future Enhancements
 # Optional: Ingest OSV.dev CVEs for npm/PyPI/Go
 python rag.py --ingest-osv npm PyPI Gom/PyPI/Go
 python rag.py --ingest-osv npm PyPI Go
@@ -1012,7 +1279,7 @@ Create or edit `claude_mcp_config.json`:
       "args": [
         "C:\\path\\to\\automated-pentest-system\\mcp_server.py",
         "--server", "http://192.168.1.100:5000"
-      ],
+## 📚 Documentation
       "env": {
         "KALI_API_KEY": "kali-research-project-2026"
       }
@@ -1030,16 +1297,28 @@ Restart Claude Desktop to load the MCP server.
 
 In Claude Desktop, simply provide a target:
 
-```
-Scan http://testphp.vulnweb.com and generate a penetration test report
+# Windows (test RAG engine)
+python rag.py --search "apache rce"
+python rag.py --lookup CVE-2021-44228
+python rag.py --stats
+
+# Windows (test PayloadsAllTheThings integration)
+python payload_loader.py
+python update_wordlists.py
+
+# Claude Desktop (example prompts)
+"Scan http://testphp.vulnweb.com and generate a report"
+"Search CVE database for react vulnerabilities"
+"Show me critical CVEs from 2024"
+"List available vulnerability types"
+"Search payloads for weblogic"
+"Get vulnerability guide for SQL Injection"
 ```
 
-The AI agent will:
-1. Check Kali server connectivity
-2. Run reconnaissance (WhatWeb, Nmap)
-3. Execute vulnerability scans (Nikto, Nuclei, SQLmap)
-5. Generate a professional HTML report displayed inline in chatnce
-5. Generate a professional PDF report
+### Troubleshooting
+
+**Cannot connect to Kali server**
+- Verify Kali server is running: `python kali_server.py`
 
 ### Manual Tool Execution
 
@@ -1094,7 +1373,7 @@ The system generates reports with:
 
 
 ## Prompt Files
-
+## 📄 License
 The system uses structured prompts to guide AI behavior:
 
 14-section report template that defines:
@@ -1111,11 +1390,55 @@ The system uses structured prompts to guide AI behavior:
 4. **Quality Gates**: No theoretical vulnerabilities, exact HTTP request/response required
 4. **Quality Gates**: No theoretical vulnerabilities, exact HTTP request/response required
 
+---
 
-## Research Objectives
+## 📋 Changelog
 
+### Version 2.1 (March 2026) - Accuracy Improvements
+
+**Major Changes:**
+- ✅ Added pre-report scan validation to prevent false positives
+- ✅ Enhanced AI system prompt with strict evidence rules
+- ✅ Implemented `validate_scan_results()` function in `ai_analysis.py`
+- ✅ Validation context now injected into AI prompts
+- ✅ Empty findings array when all scans fail/blocked
+
+**Accuracy Improvements:**
+- Accuracy: 71.4% → 95%+ (expected)
+- Precision: 0.71 → 0.95+ (expected)
+- Eliminated fabricated findings (FTP/SSH ports without evidence)
+- No more hallucinated POST endpoints or headers without scans
+
+**Files Modified:**
+- `ai_analysis.py`: Enhanced system prompt + validation function
+- `ACCURACY_FIX_IMPLEMENTATION.md`: Complete implementation guide
+
+**Migration Guide:**
+- Existing installations: Pull latest changes, no database rebuild needed
+- New validation runs automatically on report generation
+- See `ACCURACY_FIX_IMPLEMENTATION.md` for testing procedures
+
+### Version 2.0 (February 2026) - Vector Search Migration
+
+**Major Changes:**
+- Migrated from FTS5 to pure vector search (ChromaDB)
+- Lazy model loading (no startup delay)
+- Improved search relevance with CVSS boosting
+
+### Version 1.0 (January 2026) - Initial Release
+
+**Features:**
+- 18+ Kali Linux tools integration
+- CVE RAG database (320k vulnerabilities)
+- MCP protocol implementation
+- HTML report generation
+- DeepSeek v3 evaluation layer
+
+---
+
+**For questions, issues, or contributions, please open an issue on GitHub.**
 This project investigates the feasibility of AI-driven penetration testing automation with the following goals:
-
+## ⚡ Quick Reference
 1. **Reduce Manual Effort**: Automate the repetitive aspects of penetration testing (tool execution, result parsing, report writing)
 2. **Improve Consistency**: Eliminate human error in vulnerability documentation and CVSS scoring
 3. **Enhance Intelligence**: Provide real-time CVE context that manual testers cannot access at scale
@@ -1157,6 +1480,7 @@ This project investigates the feasibility of AI-driven penetration testing autom
 - Historical vulnerability pattern analysis
 - Exploit availability verification
 - Patch and mitigation research
+
 **Phase 5: Report Generation**
 - Context window optimization (80k token budget)
 - HTML generation via Claude AI with embedded CSS
