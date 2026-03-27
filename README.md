@@ -93,7 +93,11 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 ---
 
 
-## Detailed Workflow: Complete Penetration Test
+## 🔄 Detailed Workflow: Complete Penetration Test
+
+This section shows the complete end-to-end workflow from user input to final report, including the new PayloadsAllTheThings integration (v2.2).
+
+---
 
 ### Phase 1: Initialization & Connection
 
@@ -112,7 +116,8 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 │ • Parse --server arg (Kali IP)           │
 │ • Load KALI_API_KEY from env             │
 │ • Initialize KaliClient (no health check)│
-│ • Register 30+ MCP tools                 │
+│ • Initialize PayloadLibrary (lazy load)  │
+│ • Register 36+ MCP tools (NEW: +6 tools) │
 │ • Ready in <1 second                     │
 └──────┬───────────────────────────────────┘
        │
@@ -130,6 +135,7 @@ The system reduces a typical 8-hour manual pentest to under 30 minutes while mai
 - No blocking operations on startup
 - Kali connection is lazy (happens on first tool call)
 - RAG model loads on first CVE search
+- PayloadLibrary loads on first payload query (NEW v2.2)
 
 ---
 
@@ -143,7 +149,8 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ Claude AI analyzes request               │
 │ • Identifies target URL                  │
 │ • Plans tool execution sequence          │
-│ • Decides: recon → scan → exploit → CVE │
+│ • Decides: recon → scan → exploit →      │
+│   CVE enrichment → Payload enrichment    │
 └──────┬───────────────────────────────────┘
        │
        │ 3. Call MCP tool: server_health()
@@ -243,7 +250,6 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 
 ---
 
-
 ### Phase 4: Vulnerability Scanning
 
 ```
@@ -289,7 +295,18 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • SQLmap: SQL injection in artists.php?artist=1          │
 └──────┬───────────────────────────────────────────────────┘
        │
-       │ 12. Decision: Enrich with CVE data
+       │ 12. Scan Validation (NEW v2.1)
+       │
+       ▼
+┌──────────────────────────────────────────────────────────┐
+│ Claude: Validate scan results                            │
+│ • Check for false positives                              │
+│ • Verify vulnerability indicators                        │
+│ • Confirm exploitability                                 │
+│ • Filter out noise                                       │
+└──────┬───────────────────────────────────────────────────┘
+       │
+       │ 13. Decision: Enrich with CVE data
        │
        ▼
 ```
@@ -305,7 +322,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ limit_per=5                              │
 └──────┬───────────────────────────────────┘
        │
-       │ 13. Local RAG query (no network call)
+       │ 14. Local RAG query (no network call)
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -314,7 +331,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • _rag.batch_search(["apache 2.4.7", ...])│
 └──────┬───────────────────────────────────┘
        │
-       │ 14. First CVE search triggers model load
+       │ 15. First CVE search triggers model load
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -324,7 +341,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • Model cached in memory                 │
 └──────┬───────────────────────────────────┘
        │
-       │ 15. Vector search
+       │ 16. Vector search
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -338,7 +355,7 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ 6. Return top 5 results                  │
 └──────┬───────────────────────────────────┘
        │
-       │ 16. CVE results (<10ms)
+       │ 17. CVE results (<10ms)
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -350,32 +367,158 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • CVE-2017-9798 (MEDIUM, CVSS 5.9)       │
 └──────┬───────────────────────────────────┘
        │
-       │ 17. Repeat for PHP 5.5.9
+       │ 18. Repeat for PHP 5.5.9
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ Claude has complete CVE context          │
 │ • 10 CVEs for Apache 2.4.7               │
 │ • 8 CVEs for PHP 5.5.9                   │
-│ • Ready to generate report               │
+│ • Decision: Enrich with payload data     │
+└──────────────────────────────────────────┘
+       │
+       │ 19. Decision: Get exploitation techniques
+       │
+       ▼
+```
+
+---
+
+### Phase 6: Payload Intelligence Enrichment (NEW v2.2)
+
+```
+┌──────────────────────────────────────────┐
+│ Claude: Call list_vulnerability_types()  │
+│ (Discover available exploitation guides) │
+└──────┬───────────────────────────────────┘
+       │
+       │ 20. PayloadLibrary query (local, no network)
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ mcp_server.py: list_vulnerability_types()│
+│ • Call _init_payloads() (lazy load)      │
+│ • _payloads.list_vulnerability_types()   │
+└──────┬───────────────────────────────────┘
+       │
+       │ 21. First payload query triggers library load
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ payload_loader.py: PayloadLibrary init   │
+│ • Load from PAYLOADS_PATH env var        │
+│ • Scan PayloadsAllTheThings directory    │
+│ • Index 64+ vulnerability types          │
+│ • Index 33+ methodology guides           │
+│ • Takes <1 second (one-time)             │
+│ • Library cached in memory               │
+└──────┬───────────────────────────────────┘
+       │
+       │ 22. Vulnerability types returned
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Results returned to Claude               │
+│ • 64+ vulnerability types available:     │
+│   - SQL Injection                        │
+│   - XSS                                  │
+│   - Path Traversal                       │
+│   - Command Injection                    │
+│   - SSRF                                 │
+│   - ... and 59 more                      │
+└──────┬───────────────────────────────────┘
+       │
+       │ 23. Get specific exploitation guides
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Claude: Call get_vulnerability_guide()   │
+│ vuln_type="SQL Injection"                │
+└──────┬───────────────────────────────────┘
+       │
+       │ 24. Load exploitation guide
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ payload_loader.py: get_guide()           │
+│ • Read SQL Injection/README.md           │
+│ • Parse markdown content                 │
+│ • Extract exploitation techniques        │
+│ • Return formatted guide                 │
+└──────┬───────────────────────────────────┘
+       │
+       │ 25. Exploitation guide returned
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Results returned to Claude               │
+│ • SQL Injection exploitation guide:      │
+│   - Detection methods                    │
+│   - Exploitation techniques              │
+│   - Bypass methods                       │
+│   - Tool usage examples                  │
+│   - Payload examples                     │
+└──────┬───────────────────────────────────┘
+       │
+       │ 26. Get testing payloads
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Claude: Call get_wordlist_path()         │
+│ vuln_type="SQL Injection"                │
+└──────┬───────────────────────────────────┘
+       │
+       │ 27. Get wordlist file paths
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ payload_loader.py: get_wordlist_path()   │
+│ • Search for .txt files in directory     │
+│ • Return file paths                      │
+└──────┬───────────────────────────────────┘
+       │
+       │ 28. Wordlist paths returned
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Results returned to Claude               │
+│ • SQL Injection wordlists:               │
+│   - Generic-SQLi.txt (1,314 payloads)    │
+│   - MySQL-SQLi.txt                       │
+│   - PostgreSQL-SQLi.txt                  │
+│   - MSSQL-SQLi.txt                       │
+│   - Oracle-SQLi.txt                      │
+└──────┬───────────────────────────────────┘
+       │
+       │ 29. Repeat for other vulnerability types
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│ Claude has complete payload context      │
+│ • SQL Injection exploitation guide       │
+│ • XSS exploitation guide                 │
+│ • Path Traversal exploitation guide      │
+│ • Wordlist paths for all types           │
+│ • Ready to generate enhanced report      │
 └──────────────────────────────────────────┘
 ```
 
 ---
 
-
-### Phase 6: Report Generation
+### Phase 7: Report Generation (Enhanced v2.2)
 
 ```
 ┌──────────────────────────────────────────┐
 │ Claude: Analyze all findings             │
 │ • Correlate scan results                 │
+│ • Match CVE intelligence                 │
+│ • Match payload intelligence (NEW)       │
 │ • Calculate CVSS scores                  │
 │ • Generate risk narratives               │
 │ • Create mitigation strategies           │
 └──────┬───────────────────────────────────┘
        │
-       │ 18. Generate HTML report
+       │ 30. Generate enhanced HTML report
        │
        ▼
 ┌──────────────────────────────────────────┐
@@ -384,31 +527,63 @@ User Input: "Scan http://testphp.vulnweb.com and generate a report"
 │ • Executive summary                      │
 │ • Findings (severity-coded)              │
 │ • CVE intelligence sections              │
+│ • Exploitation Techniques (NEW v2.2)     │
+│ • Testing Payloads (NEW v2.2)            │
 │ • Mitigations (24h/1week/1month)         │
 │ • Embedded CSS (no external files)       │
 └──────┬───────────────────────────────────┘
        │
-       │ 19. Save report
+       │ 31. Save report
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ mcp_server.py: Save HTML file            │
 │ • Path: results/reports/                 │
-│ • Filename: pentest_testphp_20260317.html│
+│ • Filename: pentest_testphp_20260327.html│
 │ • Return success message                 │
 └──────┬───────────────────────────────────┘
        │
-       │ 20. Report complete
+       │ 32. Report complete
        │
        ▼
 ┌──────────────────────────────────────────┐
 │ Claude: Display summary to user          │
 │ • Total findings: 15                     │
 │ • Critical: 2, High: 5, Medium: 6, Low: 2│
+│ • CVE matches: 18                        │
+│ • Exploitation guides: 5 (NEW)           │
+│ • Wordlists available: 12 (NEW)          │
 │ • Report saved: results/reports/...      │
 │ • Instructions: Open in browser, Ctrl+P  │
 └──────────────────────────────────────────┘
 ```
+
+---
+
+## Summary: What's New in v2.2
+
+| Phase | v2.1 | v2.2 (NEW) |
+|-------|------|------------|
+| Phase 1 | 30+ MCP tools | 36+ MCP tools (+6 payload tools) |
+| Phase 2 | CVE enrichment only | CVE + Payload enrichment |
+| Phase 4 | Basic scanning | Scan validation added |
+| Phase 5 | CVE intelligence | CVE intelligence (unchanged) |
+| Phase 6 | N/A | **NEW: Payload Intelligence** |
+| Phase 7 | Basic report | Enhanced with exploitation techniques |
+
+**New Capabilities:**
+- 64+ vulnerability type exploitation guides
+- 33+ penetration testing methodologies
+- 1,314+ testing payloads across 5 wordlists
+- Exploitation technique sections in reports
+- Testing payload sections in reports
+- Wordlist path references for manual testing
+
+**Performance:**
+- PayloadLibrary loads in <1 second (lazy, one-time)
+- All payload queries are local (no network calls)
+- No impact on existing CVE RAG performance
+- Total workflow time: 20-30 minutes (unchanged)
 
 ---
 

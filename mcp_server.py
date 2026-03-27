@@ -768,6 +768,161 @@ def build_mcp(kali: KaliClient) -> FastMCP:
         lines.append(f"\n{sep}\nEND CVE CONTEXT\n{sep}")
         return "\n".join(lines)
 
+    # -- Payload Library tools (PayloadsAllTheThings) --------------------------
+
+    # Lazy load payload library
+    _payload_lib = None
+    
+    def _init_payloads():
+        nonlocal _payload_lib
+        if _payload_lib is None:
+            try:
+                from payload_loader import PayloadLibrary
+                _payload_lib = PayloadLibrary()
+                logger.info(f"Payload library ready — {len(_payload_lib.list_available_vulnerabilities())} vulnerability types")
+            except Exception as e:
+                logger.warning(f"Payload library failed to load: {e}")
+                _payload_lib = False  # Mark as failed to avoid retrying
+    
+    @mcp.tool(name="list_vulnerability_types")
+    def list_vulnerability_types() -> str:
+        """List all available vulnerability types in PayloadsAllTheThings library"""
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available. Check PAYLOADS_PATH in .env"
+        
+        vulns = _payload_lib.list_available_vulnerabilities()
+        sep = "=" * 70
+        return f"\n{sep}\nAVAILABLE VULNERABILITY TYPES ({len(vulns)})\n{sep}\n\n" + "\n".join(f"  {i+1}. {v}" for i, v in enumerate(vulns))
+    
+    @mcp.tool(name="get_vulnerability_guide")
+    def get_vulnerability_guide(vuln_type: str) -> str:
+        """
+        Get complete exploitation guide for a specific vulnerability type.
+        
+        Args:
+            vuln_type: Vulnerability name (e.g., "SQL Injection", "XSS Injection", 
+                      "Command Injection", "Server Side Request Forgery")
+        
+        Returns:
+            Complete guide with payloads, techniques, bypass methods, and examples
+        """
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available"
+        
+        content = _payload_lib.get_vulnerability_guide(vuln_type)
+        if content:
+            sep = "=" * 70
+            # Limit to 15k chars to fit in context
+            if len(content) > 15000:
+                content = content[:15000] + "\n\n[... truncated for length, full guide available in PayloadsAllTheThings ...]"
+            return f"\n{sep}\n{vuln_type.upper()} - EXPLOITATION GUIDE\n{sep}\n\n{content}"
+        else:
+            available = _payload_lib.list_available_vulnerabilities()
+            return f"Vulnerability type '{vuln_type}' not found.\n\nAvailable types:\n" + "\n".join(f"  - {v}" for v in available[:30])
+    
+    @mcp.tool(name="search_payloads")
+    def search_payloads(keyword: str, max_results: int = 5) -> str:
+        """
+        Search PayloadsAllTheThings for specific technology, product, or vulnerability.
+        
+        Args:
+            keyword: Search term (e.g., "weblogic", "apache", "php", "deserialization", 
+                    "oracle", "java", "nodejs")
+            max_results: Maximum vulnerability types to return (default 5)
+        
+        Returns:
+            Matching vulnerability types with relevant content snippets
+        """
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available"
+        
+        results = _payload_lib.search_by_keyword(keyword)
+        if not results:
+            return f"No results found for '{keyword}'"
+        
+        sep = "=" * 70
+        output = f"\n{sep}\nSEARCH RESULTS: '{keyword}'\n{sep}\n\nFound in {len(results)} vulnerability type(s):\n\n"
+        
+        for vuln_type, matches in list(results.items())[:max_results]:
+            output += f"\n{'─' * 70}\n{vuln_type}\n{'─' * 70}\n"
+            for i, match in enumerate(matches[:2], 1):  # Top 2 matches per type
+                output += f"\nMatch {i}:\n{match}\n"
+        
+        if len(results) > max_results:
+            output += f"\n... and {len(results) - max_results} more vulnerability type(s)\n"
+        
+        output += f"\n{sep}\n"
+        return output[:15000]  # Limit output
+    
+    @mcp.tool(name="get_methodology_guide")
+    def get_methodology_guide(topic: str) -> str:
+        """
+        Get penetration testing methodology guide.
+        
+        Args:
+            topic: Methodology topic (e.g., "Linux - Privilege Escalation", 
+                  "Active Directory Attack", "Windows - Persistence", 
+                  "Cloud - AWS Pentest", "Network Pivoting Techniques")
+        
+        Returns:
+            Complete methodology guide with techniques and commands
+        """
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available"
+        
+        content = _payload_lib.get_methodology(topic)
+        if content:
+            sep = "=" * 70
+            if len(content) > 15000:
+                content = content[:15000] + "\n\n[... truncated for length ...]"
+            return f"\n{sep}\nMETHODOLOGY: {topic}\n{sep}\n\n{content}"
+        else:
+            available = _payload_lib.list_methodologies()
+            return f"Methodology '{topic}' not found.\n\nAvailable methodologies:\n" + "\n".join(f"  - {m}" for m in available[:20])
+    
+    @mcp.tool(name="list_methodologies")
+    def list_methodologies() -> str:
+        """List all available penetration testing methodology guides"""
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available"
+        
+        methods = _payload_lib.list_methodologies()
+        sep = "=" * 70
+        return f"\n{sep}\nAVAILABLE METHODOLOGIES ({len(methods)})\n{sep}\n\n" + "\n".join(f"  {i+1}. {m}" for i, m in enumerate(methods))
+    
+    @mcp.tool(name="get_wordlist_path")
+    def get_wordlist_path(vuln_type: str) -> str:
+        """
+        Get file path to wordlist for fuzzing a specific vulnerability type.
+        
+        Args:
+            vuln_type: Vulnerability type (e.g., "SQL Injection", "XSS Injection", 
+                      "Command Injection", "Directory Traversal")
+        
+        Returns:
+            Full path to wordlist file for use with fuzzing tools
+        """
+        _init_payloads()
+        if not _payload_lib:
+            return "Payload library not available"
+        
+        wordlist_path = _payload_lib.get_wordlist_path(vuln_type)
+        if wordlist_path:
+            # Count lines in wordlist
+            try:
+                with open(wordlist_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    line_count = sum(1 for _ in f)
+                return f"Wordlist for {vuln_type}:\n\nPath: {wordlist_path}\nPayloads: {line_count:,} lines\n\nUse this path with fuzzing tools like ffuf, gobuster, or sqlmap."
+            except:
+                return f"Wordlist for {vuln_type}:\n\nPath: {wordlist_path}"
+        else:
+            return f"No wordlist found for '{vuln_type}'"
+
     # -- Report generation tools -----------------------------------------------
 
     @mcp.tool(name="prepare_scan_context")
@@ -946,6 +1101,57 @@ def build_mcp(kali: KaliClient) -> FastMCP:
         severity_counts = Counter(f.get("severity", "LOW") for f in findings)
         if not severity_counts:
             severity_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+        
+        # Enrich findings with PayloadsAllTheThings guides
+        try:
+            from payload_loader import PayloadLibrary
+            payload_lib = PayloadLibrary()
+            
+            # Map vulnerability types to PayloadsAllTheThings directories
+            vuln_mapping = {
+                "sql injection": "SQL Injection",
+                "sqli": "SQL Injection",
+                "xss": "XSS Injection",
+                "cross-site scripting": "XSS Injection",
+                "command injection": "Command Injection",
+                "rce": "Command Injection",
+                "xxe": "XXE Injection",
+                "ssrf": "Server Side Request Forgery",
+                "ssti": "Server Side Template Injection",
+                "template injection": "Server Side Template Injection",
+                "lfi": "File Inclusion",
+                "file inclusion": "File Inclusion",
+                "directory traversal": "Directory Traversal",
+                "path traversal": "Directory Traversal",
+                "deserialization": "Insecure Deserialization",
+                "csrf": "Cross-Site Request Forgery",
+                "idor": "Insecure Direct Object References",
+                "jwt": "JSON Web Token",
+                "nosql": "NoSQL Injection",
+                "ldap": "LDAP Injection",
+                "xpath": "XPATH Injection",
+            }
+            
+            for finding in findings:
+                title_lower = finding.get("title", "").lower()
+                desc_lower = finding.get("description", "").lower()
+                
+                # Try to match vulnerability type
+                for keyword, payload_dir in vuln_mapping.items():
+                    if keyword in title_lower or keyword in desc_lower:
+                        guide = payload_lib.get_vulnerability_guide(payload_dir)
+                        if guide:
+                            # Extract first 1500 chars of guide
+                            finding["exploitation_guide"] = guide[:1500]
+                            finding["payload_reference"] = f"PayloadsAllTheThings/{payload_dir}"
+                            
+                            # Get wordlist path if available
+                            wordlist = payload_lib.get_wordlist_path(payload_dir)
+                            if wordlist:
+                                finding["wordlist_path"] = wordlist
+                        break
+        except Exception as e:
+            logger.warning(f"Failed to enrich findings with payloads: {e}")
         
         # Determine overall risk
         if severity_counts.get("CRITICAL", 0) > 0:
@@ -1141,6 +1347,37 @@ def build_mcp(kali: KaliClient) -> FastMCP:
                         This vulnerability could allow an attacker to compromise the application security.
                         Immediate remediation is recommended for {sev.upper()} severity findings.
                     </div>
+"""
+                
+                # Add exploitation guide if available
+                if finding.get("exploitation_guide"):
+                    exploit_guide = finding["exploitation_guide"].replace('<', '&lt;').replace('>', '&gt;')
+                    payload_ref = finding.get("payload_reference", "")
+                    html += f"""
+                    <h4>Exploitation Techniques</h4>
+                    <div style="background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 15px 0;">
+                        <strong>Reference:</strong> {payload_ref}<br><br>
+                        <div style="max-height: 300px; overflow-y: auto; font-size: 13px; line-height: 1.6;">
+                            {exploit_guide[:1000]}...
+                        </div>
+                        <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                            <em>Full exploitation guide available in PayloadsAllTheThings repository</em>
+                        </p>
+                    </div>
+"""
+                
+                # Add wordlist reference if available
+                if finding.get("wordlist_path"):
+                    wordlist_path = finding["wordlist_path"]
+                    html += f"""
+                    <h4>Testing Payloads</h4>
+                    <div style="background: #e3f2fd; padding: 10px; border-left: 4px solid #2196f3; margin: 15px 0; font-size: 13px;">
+                        <strong>Wordlist:</strong> <code>{wordlist_path}</code><br>
+                        <em>Use this wordlist for manual testing and validation</em>
+                    </div>
+"""
+                
+                html += """
                 </div>
             </div>
 """
