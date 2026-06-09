@@ -849,7 +849,7 @@ fi
 | • Phantom Services | Services not detected by scans | |
 | • Incorrect Severity | CVSS scores don't match database | |
 | • Fabricated Exploits | Exploit claims without evidence | |
-| **Quality** | Professional report standards? | 10% |
+| **Quality** | Professional report standards? | |
 | • Formatting | Proper structure, visual design | |
 ## 📦 Installation Guideisk narratives | |
 | • Actionability | Specific, implementable mitigations | |
