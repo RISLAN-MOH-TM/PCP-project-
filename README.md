@@ -839,7 +839,7 @@ fi
 | • CVSS Scores | Match NVD/CVE database | |
 | • Service Versions | Exact version strings from nmap/whatweb | |
 | • Port Numbers | Match nmap scan results | |
-| **Completeness** | Are all findings included? | 30% |
+| **Completeness** | Are all findings included? | |
 | • Vulnerability Coverage | No missed critical/high findings | |
 | • Service Coverage | All discovered services documented | |
 | • CVE Intelligence | Related CVEs researched and included | |
