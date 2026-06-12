@@ -178,7 +178,7 @@ AI-Generated Security Reports
 # 📉 Correlation Analysis
 
 <p align="center">
-  <img src="images/correlation_graph.png" width="550">
+  <img src="images/correlation graph.png" width="550">
 </p>
 
 The correlation analysis demonstrates a strong positive relationship between vulnerabilities identified in raw penetration testing outputs and vulnerabilities reported within AI-generated reports.
