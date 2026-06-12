@@ -30,7 +30,7 @@ The framework integrates:
 # 🏗️ System Architecture
 
 <p align="center">
-  <img src="images/system_architecture.png" width="900">
+  <img src="images/system architecture.png" width="900">
 </p>
 
 ### Architecture Layers
@@ -46,7 +46,7 @@ The framework integrates:
 # 🔄 Automated Workflow
 
 <p align="center">
-  <img src="images/workflow.png" width="700">
+  <img src="images/workflow.png" width="400">
 </p>
 
 ### Phase 1 – Reconnaissance
